@@ -1,0 +1,117 @@
+#Getting Price with Input Validation
+def prices_input():
+    print("===Simple Price Series Analyzer===")
+    print("How do you want to enter the prices? ")
+    print("1. Comma-separated (fast)")
+    print("2. One by one (more controlled)")
+
+    input_choice=input("Enter 1 or 2: ").strip()
+
+
+    prices=[ ]
+
+    if input_choice =="1":
+        raw=input("Enter 10-20 prices separated by commas (e.g. 100.5,102.3,...): ")
+        items=raw.split(",")
+        #data validation
+        for item in items:
+            item=item.strip()
+            if item:
+                try:
+                    prices.append(float(item))
+                except ValueError:
+                    print(f"skipped {item}...Ensure all prices are integers")
+
+
+    elif input_choice == "2":
+        print("Enter one price at a time. Type 'done' when finished.")
+        while len(prices)<20:
+            entry = input(f"Price #{len(prices)+1} (or type 'done') ")
+            if entry =="done":
+                break
+            try:
+                prices.append(float(entry))
+            except ValueError:
+                print("Invalid Entry try again")
+
+    else:
+        print("Kindly enter either 1 or 2")
+
+
+    if len(prices) > 20:
+        prices=prices[:20]
+        print("Using the first 20 entrise to print the report")
+
+    return prices
+
+def min_max_prices(prices):
+    return max(prices), min(prices)
+
+def avg_price(prices):
+    return sum(prices)/len(prices)
+
+def trend(prices):
+    if prices[0] < prices[-1]:
+        return"Uptrend"
+    elif prices[-1] > prices[0]:
+        return"Downtrend"
+    elif prices[0] == prices[-1]:
+        return"sideways trend"
+
+def calculate_price_changes(prices):
+
+    changes=[ ]
+    for i in range(1,len(prices)):
+        change= prices[i]-prices[i-1]
+        changes.append(round(change, 4))
+
+    return changes
+
+def calculate_volatility(prices):
+
+    price_range = max(prices)-min(prices)
+    avg= sum(prices)/len(prices)
+
+    variance = 0
+    for price in prices:
+        variance += (price-avg)**2
+    variance /= len(prices)
+    std_dev=variance**0.5
+
+    return price_range, round(std_dev,4)
+
+
+prices=prices_input()
+
+max_price, min_price = min_max_prices(prices)
+avg_price=avg_price(prices)
+price_trend=trend(prices)
+changes=calculate_price_changes(prices)
+
+volatility, std_dev = calculate_volatility(prices)
+
+
+# TERMINAL OUTPUT REPORT
+
+print("="*50)
+print("PRICE SERIES ANALYSIS")
+print("="*50)
+
+print(f"Number of prices analyzed        : {len(prices)}")
+print(f"First price analysed             : ${prices[0]}")
+print(f"Last price analysed              : ${prices[-1]}")
+print(f"Min price                        : ${min_price}")
+print(f"Max price                        : ${max_price}")
+print(f"Average price                    : ${avg_price}")
+print(f"Overall Trend                    : {price_trend}")
+print(f"Volatility(max-min)              : ${volatility}")
+print(f"Volatility(std_dev)              : ${std_dev}")
+
+#daily deltas:
+
+print("\nDaily Price Changes: \n")
+
+for i, change in enumerate(changes, 1):
+    arrow = "↑" if change > 0 else "↓" if change < 0 else "→"
+    print(f"Day {i:2d}: {arrow} ${change:+.2f}")
+
